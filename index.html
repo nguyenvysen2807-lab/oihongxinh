@@ -1,0 +1,356 @@
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ổi Hồng</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#d6336c">
+
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js")
+      .then(() => console.log("Service Worker registered"));
+  }
+</script>
+
+  <style>
+    :root{
+      --pink:#ffb6c1;
+      --green:#a8e6cf; 
+      --yellow:#fff3b0;
+      --white:#ffffff;
+    }
+    body{
+      font-family: 'Baloo 2', sans-serif;
+      background: #fff0f5;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      padding-bottom: 55px; 
+      padding-top: 55px;
+    }
+	header {
+	  position: fixed;
+	  top: 0;
+	  left: 0;
+	  width: 100%;
+	  text-align: center;
+	  padding: 10px;
+	  background: linear-gradient(to right, #ffb6c1, #90ee90);
+	  z-index: 1000;
+	  height: 45px;
+	  display: flex;
+	  align-items: center;
+	  justify-content: center;
+	}
+    .logo-text { 
+      font-weight: 700;
+      font-size: 16px;
+      color: #d6336c;
+      text-align: center;
+    }
+    .container {max-width: 700px;margin: auto;padding: 20px; }
+    h1 {font-size: 22px;color: #d6336c;}
+    h2 {font-size: 18px;}
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      background: #d6336c;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {opacity: 0.9;}
+    .hidden {display: none;}
+    .button-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn.continue {background-color: #e91e63;}
+    .btn.back {background-color: #81c784;}
+    .btn.goal {
+      background-color: #ff9800;
+      padding: 10px 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+      display: none;
+    }
+    .result {margin-top: 15px;font-weight: bold;}
+    .bar-container {
+      width: 100%;
+      height: 15px;
+      background: #eee;
+      border-radius: 8px;
+      margin-top: 10px;
+      overflow: hidden;
+      display: none;
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: #e91e63;
+      border-radius: 8px;
+      transition: width 1s ease;
+    }
+    /* Navbar */
+    .navbar {
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 100%;
+      background: #fff;
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid #eee;
+      padding: 3px 0;
+      box-shadow: 0 -1px 6px rgba(0,0,0,0.1);
+      height: 45px; z-index: 1000;
+    }
+    .nav-item {
+      flex:1;
+      text-align: center;
+      font-size: 10px;
+      color: #81c784;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+    .nav-item i {font-size: 16px;display: block;margin-bottom: 1px;}
+    .nav-item.active {color: #ff80ab;font-weight: bold;}
+    .nav-item.active i {color: #ff80ab;}
+    /* Card mục tiêu */
+    .goal-options {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .goal-card {
+      padding: 20px;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: transform 0.2s, box-shadow 0.3s;
+    }
+    .goal-card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .goal-card.active {
+      border: 3px solid #d6336c;
+      box-shadow: 0 4px 15px rgba(214,51,108,0.3);
+    }
+    .gain {background: var(--green);}
+    .maintain {background: var(--yellow);}
+    .loss {background: var(--pink);}
+    .goal-result {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 16px;
+      color: #d6336c;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-text">ỔI HỒNG EATCLEAN</div>
+  </header>
+
+  <div class="container">
+    <!-- Trang đăng nhập / đăng ký -->
+    <div id="authPage">
+      <h2>Đăng nhập / Đăng ký</h2>
+      <input type="text" id="username" placeholder="Tên đăng nhập">
+      <input type="password" id="password" placeholder="Mật khẩu"><br>
+      <button onclick="login()">Đăng nhập</button>
+      <button onclick="register()">Đăng ký</button>
+    </div>
+
+    <!-- Trang BMI -->
+    <div id="bmiPage" class="hidden">
+      <h1>Xin chào <span id="userDisplay"></span> 👋</h1>
+      <h2>Thông tin sức khỏe</h2>
+      <input type="number" id="height" placeholder="Chiều cao (cm)">
+      <input type="number" id="weight" placeholder="Cân nặng (kg)">
+      <input type="number" id="age" placeholder="Tuổi">
+      <div>
+        <button onclick="setGender('Nữ')" id="femaleBtn">Nữ</button>
+        <button onclick="setGender('Nam')" id="maleBtn">Nam</button>
+      </div>
+
+      <div class="button-row">
+        <button class="btn back" onclick="goBack()">Quay lại</button>
+        <button class="btn continue" onclick="calculateBMI()">Tính BMI</button>
+      </div>
+
+      <div id="bmiResult" class="result"></div>
+      <div id="bmiBarContainer" class="bar-container">
+        <div id="bmiBar" class="bar"></div>
+      </div>
+      <button id="nextGoalBtn" class="btn goal" onclick="goToGoal()">Tiếp tục</button>
+    </div>
+
+    <!-- Trang Mục tiêu -->
+    <div id="goalPage" class="hidden">
+      <h1>Mục tiêu sức khỏe 🎯</h1>
+      <div id="currentBMI"></div>
+      <div class="goal-options">
+        <div class="goal-card gain" onclick="chooseGoal(this,'gain')">🍚 Tăng cân</div>
+        <div class="goal-card maintain" onclick="chooseGoal(this,'maintain')">⚖️ Giữ cân</div>
+        <div class="goal-card loss" onclick="chooseGoal(this,'loss')">🥗 Giảm cân</div>
+      </div>
+      <div id="goalResult" class="goal-result"></div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="nav-item active"><i class="fa-solid fa-house"></i><br>Trang chủ</div>
+    <div class="nav-item"><i class="fa-solid fa-bullseye"></i><br>Mục tiêu</div>
+    <div class="nav-item"><i class="fa-solid fa-utensils"></i><br>Món ăn</div>
+    <div class="nav-item"><i class="fa-solid fa-gear"></i><br>Cài đặt</div>
+  </div>
+
+<script>
+  let gender = "";
+  let currentBMI = 0;
+
+  // ==== Lưu user bằng localStorage ====
+  function saveUser(user) {
+    localStorage.setItem("user_"+user.username, JSON.stringify(user));
+  }
+
+  function getUser(username) {
+    let data = localStorage.getItem("user_"+username);
+    return data ? JSON.parse(data) : null;
+  }
+
+  // ==== Đăng ký ====
+  function register() {
+    let username = document.getElementById("username").value.trim();
+    let password = document.getElementById("password").value;
+    if (!username || !password) { alert("Vui lòng nhập đầy đủ thông tin!"); return; }
+
+    if (getUser(username)) {
+      alert("Tài khoản đã tồn tại!");
+    } else {
+      saveUser({ username, password });
+      alert("Đăng ký thành công!");
+    }
+  }
+
+  // ==== Đăng nhập ====
+  function login() {
+    let username = document.getElementById("username").value.trim();
+    let password = document.getElementById("password").value;
+    let user = getUser(username);
+    if (user && user.password === password) {
+      localStorage.setItem("currentUser", username);
+      showBMIPage(username);
+    } else {
+      alert("Sai tên đăng nhập hoặc mật khẩu!");
+    }
+  }
+
+  // ==== Tự động đăng nhập ====
+  function autoLogin() {
+    let currentUser = localStorage.getItem("currentUser");
+    if (currentUser && getUser(currentUser)) {
+      showBMIPage(currentUser);
+    }
+  }
+
+  function showBMIPage(username) {
+    document.getElementById("authPage").classList.add("hidden");
+    document.getElementById("bmiPage").classList.remove("hidden");
+    document.getElementById("goalPage").classList.add("hidden");
+    document.getElementById("userDisplay").innerText = username;
+  }
+
+  function setGender(g) {
+    gender = g;
+    document.getElementById("femaleBtn").style.background = g === "Nữ" ? "#ff80ab" : "#d6336c";
+    document.getElementById("maleBtn").style.background = g === "Nam" ? "#ff80ab" : "#d6336c";
+  }
+
+  function calculateBMI() {
+    const h = parseFloat(document.getElementById("height").value);
+    const w = parseFloat(document.getElementById("weight").value);
+    if (!h || !w) { alert("Vui lòng nhập đầy đủ thông tin"); return; }
+
+    currentBMI = (w / ((h/100) ** 2)).toFixed(2);
+
+    document.getElementById("bmiResult").innerHTML =
+      `Chỉ số BMI của bạn là: <b>${currentBMI}</b> | Giới tính: ${gender}`;
+
+    let container = document.getElementById("bmiBarContainer");
+    let bar = document.getElementById("bmiBar");
+    container.style.display = "block";
+    let percent = Math.min((currentBMI/40)*100, 100);
+    bar.style.width = percent + "%";
+
+    if (currentBMI < 18.5) { bar.style.background = "#2196f3"; }
+    else if (currentBMI < 25) { bar.style.background = "#4caf50"; }
+    else if (currentBMI < 30) { bar.style.background = "#ffc107"; }
+    else { bar.style.background = "#f44336"; }
+
+    document.getElementById("nextGoalBtn").style.display = "block";
+
+    // lưu dữ liệu BMI
+    localStorage.setItem("bmi", currentBMI);
+    localStorage.setItem("gender", gender);
+  }
+
+  function goBack() {
+    localStorage.removeItem("currentUser");
+    document.getElementById("authPage").classList.remove("hidden");
+    document.getElementById("bmiPage").classList.add("hidden");
+    document.getElementById("goalPage").classList.add("hidden");
+  }
+
+  function goToGoal() {
+    document.getElementById("bmiPage").classList.add("hidden");
+    document.getElementById("goalPage").classList.remove("hidden");
+    document.getElementById("currentBMI").innerHTML =
+      `BMI hiện tại của bạn là: <b>${currentBMI}</b>`;
+  }
+
+  function chooseGoal(card, goal) {
+    document.querySelectorAll('.goal-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    localStorage.setItem("goal", goal);
+
+    let message = "";
+    if (goal === "gain") {
+      message = "👉 Bạn cần nạp nhiều hơn 500 kcal/ngày để tăng cân.";
+    } else if (goal === "maintain") {
+      message = "👉 Bạn nên duy trì lượng calo hiện tại để giữ cân.";
+    } else if (goal === "loss") {
+      message = "👉 Bạn cần giảm khoảng 500 kcal/ngày để giảm cân.";
+    }
+    document.getElementById("goalResult").innerHTML = message;
+  }
+
+  // Footer nav
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // Auto login khi load trang
+  autoLogin();
+</script>
+</body>
+</html>
